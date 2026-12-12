@@ -1175,17 +1175,19 @@ void MainFrame::update_title()
     // on macOS/Linux (both set by Plater::priv::set_project_name).
     const wxString name  = m_plater->get_project_name();
     const wxString title = (m_plater->is_project_dirty() && !name.IsEmpty()) ? ("* " + name) : name;
-    if (title == m_title_cache)
+    // Native window title: "<project> - PrintBot 1.0.0" (or just "PrintBot 1.0.0" without a project).
+    const wxString app_title = wxString("PrintBot ") + PRINTBOT_VERSION;
+    const wxString full_title = title.IsEmpty() ? app_title : title + " - " + app_title;
+    if (title == m_title_cache && GetTitle() == full_title)
         return;
     m_title_cache = title;
 #ifdef __WINDOWS__
     if (m_topbar)
         m_topbar->SetTitle(title);
-    // Also reflect the "*" in the window/taskbar title, which set_project_name builds
-    // as "<name> - BambuStudio".
-    SetTitle(title + " - BambuStudio");
+    // Also reflect the "*" in the window/taskbar title.
+    SetTitle(full_title);
 #else
-    SetTitle(title);
+    SetTitle(full_title);
 #ifdef __APPLE__
     if (!title.IsEmpty())
         update_title_colour_after_set_title();

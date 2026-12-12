@@ -54,7 +54,6 @@ Call `get_status` first and read:
 - `project` (name, path, dirty, objects, plates) and `current_plate` with its slice summary.
 - `ui` (live): `tab`, `view`, `selected_object_ids`, and **`dialogs`**. If a dialog is listed,
   handle it before anything else (see Dialogs below).
-- `printer_control_allowed`: whether the user enabled printer control (normally `false`).
 - `selected_printer` (live), present when a printer is selected.
 
 Never assume the window is empty: the user may have their own project open. If `project.dirty`
@@ -198,7 +197,7 @@ don't blindly repeat it.
 
 ### 8. Sending a print (one human instruction, one attempt)
 
-An explicit human instruction such as **"Print this"** or **"Go ahead and now print"** authorizes
+Use the running PrintBot session. An explicit human instruction such as **"Print this"** or **"Go ahead and now print"** authorizes
 exactly one print of the identified job. Do not ask for another chat confirmation or native approval
 popup. Repeated confirmations of the same pending job are still one request, not queued copies.
 Ask only if the job is ambiguous or a material change falls outside the requested scope.
@@ -233,18 +232,13 @@ The persistent request ID prevents replay across MCP clients and app restarts us
 configuration directory. Do not delete its `mcp-print-authorizations` directory to retry a print.
 
 `printer_control {action: "pause" | "resume" | "stop", dry_run, confirm}` still requires
-an explicit user request for that particular action. Enabling control authorizes no job or action.
+an explicit user request for that particular action.
 
 ## Safety rules (non-negotiable)
 
 - **Never start, pause, resume, or stop a print, and never move, home, or heat anything, unless the
   user explicitly asked for that specific action in this conversation.** "Slice this" is not "print this".
-- Printer control is **off by default**. `print_plate {dry_run:false}` and `printer_control
-  {dry_run:false}` return **`policy.denied`** until the user starts print_bot with
-  `PRINTBOT_MCP_ALLOW_PRINTER_CONTROL=1` or sets `mcp_allow_printer_control = true` in the app config.
-  An agent may enable this only when the human explicitly authorizes enabling MCP printer control.
-  That authorization does not replace an explicit human instruction for each print.
-- Even with control enabled, each print needs one explicit human instruction. Finish preflight and
+- Each print attempt requires explicit human approval for that job. Finish preflight and
   report the exact job and mapping, then proceed without another approval. Never reuse a consumed
   authorization or infer one from silence.
 - Before printing, check `get_printer_status`: not `busy`, the right filament in the AMS, and no HMS errors.
@@ -260,7 +254,6 @@ Failed calls return `isError: true` with `{"error": {"code", "message"}}`. The m
 | `invalid_argument` | Bad or missing parameter, unknown plate number, or relative path. Fix the call. |
 | `ui.blocked_by_dialog` | A modal dialog is waiting. Handle it (workflow 6). |
 | `ui.timeout`, `app.not_ready`, `app.exiting` | The app is busy, starting up, or closing. Wait and call `get_status`. |
-| `policy.denied` | Printer control is off. Obtain explicit user authorization before enabling it. |
 | `print.fingerprint_required` | Run the dry run and pass its `job_fingerprint`. |
 | `approval.stale` | The job changed. Nothing was sent. Re-check the requested scope and dry run; retain the request ID. |
 | `print.not_authorized` | An explicit human print instruction is missing. |

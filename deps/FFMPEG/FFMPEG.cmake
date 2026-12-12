@@ -69,6 +69,10 @@ else ()
         set(_build_j "-j$ENV{CMAKE_BUILD_PARALLEL_LEVEL}")
     endif()
 
+    set(_ffmpeg_path_map "")
+    if (DEP_PATH_MAP_FLAGS)
+        set(_ffmpeg_path_map "--extra-cflags=${DEP_PATH_MAP_FLAGS}")
+    endif ()
     ExternalProject_Add(dep_FFMPEG
         URL https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n7.0.2.tar.gz
         URL_HASH SHA256=5EB46D18D664A0CCADF7B0ADEE03BD3B7FA72893D667F36C69E202A807E6D533
@@ -79,6 +83,7 @@ else ()
             ${_arch_cmd}
             ${_cc_cmd}
             --prefix="${DESTDIR}/usr/local"
+            ${_ffmpeg_path_map}
             --enable-shared
             --disable-doc
             --enable-small

@@ -361,12 +361,12 @@ void igl::copyleft::comiso::NRosyField::prepareSystemMatrix(const int N)
     SparseMatrix<double> ASoft(count_t + count_p, count_t + count_p);
     ASoft.setFromTriplets(TSoft.begin(), TSoft.end());
 
-//    ofstream s("/Users/daniele/As.txt");
+//    ofstream s("As.txt");
 //    for(unsigned i=0; i<TSoft.size(); ++i)
 //      s << TSoft[i].row() << " " << TSoft[i].col() << " " << TSoft[i].value() << endl;
 //    s.close();
 
-//    ofstream s2("/Users/daniele/bs.txt");
+//    ofstream s2("bs.txt");
 //    for(unsigned i=0; i<bSoft.rows(); ++i)
 //      s2 << bSoft(i) << endl;
 //    s2.close();
@@ -385,7 +385,7 @@ void igl::copyleft::comiso::NRosyField::prepareSystemMatrix(const int N)
     b = b*(1.0 - softAlpha) + bSoft * softAlpha;
   }
 
-//  ofstream s("/Users/daniele/A.txt");
+//  ofstream s("A.txt");
 //  for (int k=0; k<A.outerSize(); ++k)
 //    for (SparseMatrix<double>::InnerIterator it(A,k); it; ++it)
 //    {
@@ -393,7 +393,7 @@ void igl::copyleft::comiso::NRosyField::prepareSystemMatrix(const int N)
 //    }
 //  s.close();
 //
-//  ofstream s2("/Users/daniele/b.txt");
+//  ofstream s2("b.txt");
 //  for(unsigned i=0; i<b.rows(); ++i)
 //    s2 << b(i) << endl;
 //  s2.close();
@@ -765,7 +765,7 @@ void igl::copyleft::comiso::NRosyField::reduceSpace()
     }
   }
 
-//  std::ofstream s("/Users/daniele/debug.txt");
+//  std::ofstream s("debug.txt");
 //  for(unsigned i=0; i<debug.size(); i += 2)
 //    s << debug[i].transpose() << " " << debug[i+1].transpose() << endl;
 //  s.close();

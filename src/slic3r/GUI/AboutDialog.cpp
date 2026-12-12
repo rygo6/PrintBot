@@ -281,13 +281,8 @@ AboutDialog::AboutDialog()
     // version
     {
         vesizer->Add(0, FromDIP(165), 1, wxEXPAND, FromDIP(5));
-        auto version_text = GUI_App::format_display_version();
-#if BBL_INTERNAL_TESTING
-        wxString versionText    = BBL_INTERNAL_TESTING == 1 ? _L("Internal Version") : _L("Beta Version");
-        auto     version_string = versionText + " " + std::string(version_text);
-#else
-        auto version_string = _L("Version") + " " + std::string(version_text);
-#endif
+        // PrintBot's own version, plus the upstream Bambu Studio version it is based on.
+        auto version_string = _L("Version") + " " + std::string(PRINTBOT_VERSION) + "  (Bambu Studio " + GUI_App::format_display_version() + ")";
         wxStaticText* version = new wxStaticText(this, wxID_ANY, version_string.c_str(), wxDefaultPosition, wxDefaultSize);
         wxFont version_font = GetFont();
         #ifdef __WXMSW__
@@ -468,7 +463,7 @@ void AboutDialog::onCopyrightBtn(wxEvent &)
 void AboutDialog::onCopyToClipboard(wxEvent&)
 {
     wxTheClipboard->Open();
-    wxTheClipboard->SetData(new wxTextDataObject(_L("Version") + " " + GUI_App::format_display_version()));
+    wxTheClipboard->SetData(new wxTextDataObject("PrintBot " + _L("Version") + " " + std::string(PRINTBOT_VERSION) + " (Bambu Studio " + GUI_App::format_display_version() + ")"));
     wxTheClipboard->Close();
 }
 

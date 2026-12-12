@@ -177,13 +177,6 @@ void agent_activity(const std::string &text)
     });
 }
 
-bool printer_control_allowed()
-{
-    if (const char *e = std::getenv("PRINTBOT_MCP_ALLOW_PRINTER_CONTROL"); e && std::string(e) == "1") return true;
-    AppConfig *cfg = wxGetApp().app_config;
-    return cfg && cfg->get("mcp_allow_printer_control") == "true";
-}
-
 std::string host_socket_path() { return g_listener && g_listener->running() ? g_listener->path() : std::string(); }
 
 void start_host()

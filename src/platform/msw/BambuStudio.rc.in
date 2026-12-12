@@ -1,6 +1,6 @@
 1 VERSIONINFO
 FILEVERSION @SLIC3R_COMMA_SEPARATED_VERSION@
-PRODUCTVERSION @SLIC3R_COMMA_SEPARATED_VERSION@
+PRODUCTVERSION @PRINTBOT_COMMA_SEPARATED_VERSION@
 {
  BLOCK "StringFileInfo"
  {
@@ -9,8 +9,8 @@ PRODUCTVERSION @SLIC3R_COMMA_SEPARATED_VERSION@
    VALUE "CompanyName", "Bambu Research"
    VALUE "FileDescription", "@SLIC3R_APP_NAME@"
    VALUE "FileVersion", "@SLIC3R_VERSION@"
-   VALUE "ProductName", "@SLIC3R_APP_NAME@"
-   VALUE "ProductVersion", "@SLIC3R_BUILD_ID@"
+   VALUE "ProductName", "PrintBot"
+   VALUE "ProductVersion", "@PRINTBOT_VERSION@"
    VALUE "InternalName", "@SLIC3R_APP_NAME@"
    VALUE "LegalCopyright", "Copyright(C) 2021-2025 Lunkuo All Rights Reserved"
    VALUE "OriginalFilename", "bambu-studio.exe"

@@ -17,6 +17,7 @@ namespace fs = boost::filesystem;
 namespace printbot::core {
 
 std::string Core::version() { return PRINTBOT_CORE_VERSION; }
+std::string Core::app_version() { return PRINTBOT_VERSION; }
 std::string Core::slicer_version() { return SLIC3R_VERSION; }
 
 Core::Core(CoreOptions options) : m_options(std::move(options)), m_events(std::make_unique<EventBus>()) {}

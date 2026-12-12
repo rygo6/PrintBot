@@ -1,6 +1,6 @@
 // Live sanity check for the implicit-FTPS client against a real printer.
 // Usage:
-//   OBN_PRINTER_IP=10.13.1.30 OBN_ACCESS_CODE=03f06755
+//   OBN_PRINTER_IP=192.0.2.30 OBN_ACCESS_CODE=EXAMPLE_ACCESS_CODE
 //   OBN_UPLOAD_FILE=/tmp/hello.txt OBN_UPLOAD_NAME=/obn_hello.txt ftps_live_test
 // Without OBN_UPLOAD_FILE the test only connects + LISTs the root dir.
 
@@ -22,7 +22,7 @@ static std::string env(const char* name, const char* def = "")
 int main()
 {
     obn::ftps::ConnectConfig cfg;
-    cfg.host     = env("OBN_PRINTER_IP", "10.13.1.30");
+    cfg.host     = env("OBN_PRINTER_IP");
     cfg.username = env("OBN_USER", "bblp");
     cfg.password = env("OBN_ACCESS_CODE");
     cfg.ca_file  = env("OBN_CA_FILE");
@@ -43,8 +43,8 @@ int main()
         std::fprintf(stderr, "set OBN_PRINTER_SERIAL (dev_id for TLS verify)\n");
         return 2;
     }
-    if (cfg.password.empty()) {
-        std::fprintf(stderr, "set OBN_ACCESS_CODE\n");
+    if (cfg.host.empty() || cfg.password.empty()) {
+        std::fprintf(stderr, "set OBN_PRINTER_IP and OBN_ACCESS_CODE\n");
         return 2;
     }
 

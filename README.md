@@ -89,14 +89,8 @@ PrintBot includes an MCP server (`src/mcp/`, `src/core/`) so an AI agent can ope
   slicing and export, printers (LAN discovery, status, connect, camera snapshot), print jobs, and UI control
   (tabs, camera view, screenshots, dialogs). There are 58 tools in live mode and 17 in headless mode.
 - **Safety model:**
-  - Printer control is **off by default**. Starting, pausing, resuming or stopping a print is refused unless
-    you start the app with `PRINTBOT_MCP_ALLOW_PRINTER_CONTROL=1` or set `mcp_allow_printer_control = true`.
-  - Every print goes through one gate. The agent first runs a dry run that returns the job summary and a
-    fingerprint of the exact job. A real send needs that fingerprint, and then PrintBot shows its own
-    **Approve print** dialog with the job, printer, filament mapping and estimates.
-  - Only a human click approves a print. The agent can't see or click that dialog, or any control in the
-    Print/Send dialogs.
-  - If anything in the job changes after approval, nothing is sent. Each approval is single-use and expires.
+  - Each MCP print requires an explicit human instruction for that job. “Print the cover” authorizes one attempt from the running app.
+  - The agent verifies the sliced plate, printer and filament mapping. The server checks the job fingerprint before transport and records the request ID to prevent duplicate sends.
   - A send is reported as a pending operation that the agent tracks, never as a confirmed print.
 - **Agent skill:** [`skills/printbot/`](skills/printbot/) has a skill that teaches an agent the workflows,
   safety rules and error codes, plus a generated parameter reference for every tool.

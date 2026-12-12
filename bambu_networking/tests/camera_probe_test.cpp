@@ -74,7 +74,7 @@ static int test_rtsps_url_dials_both_ports()
     DialLog log;
     obn::camera::LocalCameraUrl u;
     CHECK(obn::camera::parse_local_camera_url(
-        "bambu:///local/10.13.1.30?port=6000&lv=rtsps", u));
+        "bambu:///local/192.0.2.30?port=6000&lv=rtsps", u));
     CHECK(u.ctrl_port == 6000);
     CHECK(u.video_port == 322);
 
@@ -92,10 +92,10 @@ static int test_rtsps_url_dials_both_ports()
     CHECK(dials.size() == 2);
     std::sort(dials.begin(), dials.end(),
               [](const Dial& a, const Dial& b) { return a.port < b.port; });
-    CHECK(dials[0].host == "10.13.1.30");
+    CHECK(dials[0].host == "192.0.2.30");
     CHECK(dials[0].port == 322);
     CHECK(dials[0].timeout_ms == 400);
-    CHECK(dials[1].host == "10.13.1.30");
+    CHECK(dials[1].host == "192.0.2.30");
     CHECK(dials[1].port == 6000);
     CHECK(dials[1].timeout_ms == 400);
     return 0;
@@ -137,7 +137,7 @@ static int test_reachability_matrix()
             [ctrl_answers, video_answers](const std::string&, int port, int) {
                 return port == 6000 ? ctrl_answers : video_answers;
             };
-        return obn::camera_probe::probe_both("10.13.1.30", 6000, 322, 400,
+        return obn::camera_probe::probe_both("192.0.2.30", 6000, 322, 400,
                                              probe);
     };
 
@@ -175,9 +175,9 @@ static int test_idempotent()
         };
 
     const obn::camera_probe::Result r1 =
-        obn::camera_probe::probe_both("10.13.1.30", 6000, 322, 400, probe);
+        obn::camera_probe::probe_both("192.0.2.30", 6000, 322, 400, probe);
     const obn::camera_probe::Result r2 =
-        obn::camera_probe::probe_both("10.13.1.30", 6000, 322, 400, probe);
+        obn::camera_probe::probe_both("192.0.2.30", 6000, 322, 400, probe);
 
     CHECK(r1.ctrl == r2.ctrl);
     CHECK(r1.video == r2.video);
@@ -214,7 +214,7 @@ static int test_concurrent_faster_than_sequential()
     // single_port: today's one-dial design (video_port=0) measured under
     // identical fake-probe conditions.
     obn::camera::LocalCameraUrl u;
-    CHECK(obn::camera::parse_local_camera_url("bambu:///local/10.13.1.30?port=6000",
+    CHECK(obn::camera::parse_local_camera_url("bambu:///local/192.0.2.30?port=6000",
                                               u));
     Clock::time_point t0 = Clock::now();
     const obn::camera_probe::Result single =
@@ -226,8 +226,8 @@ static int test_concurrent_faster_than_sequential()
     // sequential reference: the same two scripted probes back-to-back —
     // what a serial two-port design would have cost.
     t0 = Clock::now();
-    const bool seq_ctrl  = sleepy("10.13.1.30", 6000, 400);
-    const bool seq_video = sleepy("10.13.1.30", 322, 400);
+    const bool seq_ctrl  = sleepy("192.0.2.30", 6000, 400);
+    const bool seq_video = sleepy("192.0.2.30", 322, 400);
     const long long sequential_reference = ms_since(t0);
     CHECK(seq_ctrl);
     CHECK(seq_video);
@@ -236,7 +236,7 @@ static int test_concurrent_faster_than_sequential()
     // concurrent: both ports inside one probe_both call.
     t0 = Clock::now();
     const obn::camera_probe::Result conc =
-        obn::camera_probe::probe_both("10.13.1.30", 6000, 322, 400, sleepy);
+        obn::camera_probe::probe_both("192.0.2.30", 6000, 322, 400, sleepy);
     const long long concurrent = ms_since(t0);
     CHECK(conc.ctrl);
     CHECK(conc.video);

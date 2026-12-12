@@ -53,6 +53,22 @@ set(DEP_DOWNLOAD_DIR ${CMAKE_CURRENT_BINARY_DIR} CACHE PATH "Path for downloaded
 
 option(DEP_DEBUG "Build debug variants (only applicable on Windows)" ON)
 
+# print_bot: release builds must not embed the build machine's paths (home dir, user name).
+# When ON, every dependency maps the checkout root to "." in __FILE__ and debug info.
+option(DEP_REPRODUCIBLE_PATHS "Map the checkout path out of dependency binaries" OFF)
+set(DEP_PATH_MAP_FLAGS "")
+set(DEP_PATH_MAP_CMAKE_ARGS "")
+if (DEP_REPRODUCIBLE_PATHS)
+    get_filename_component(PRINTBOT_PATH_MAP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+    set(DEP_PATH_MAP_CMAKE_ARGS
+        "-DCMAKE_PROJECT_INCLUDE:FILEPATH=${CMAKE_CURRENT_SOURCE_DIR}/cmake/PrintBotPathMap.cmake"
+        "-DPRINTBOT_PATH_MAP_ROOT:PATH=${PRINTBOT_PATH_MAP_ROOT}")
+    if (NOT MSVC)
+        set(DEP_PATH_MAP_FLAGS "-ffile-prefix-map=${PRINTBOT_PATH_MAP_ROOT}=.")
+    endif ()
+    message(STATUS "Dependency path map root: ${PRINTBOT_PATH_MAP_ROOT}")
+endif ()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     option(DEP_WX_GTK3 "Build wxWidgets against GTK3" OFF)
 endif()
@@ -124,6 +140,11 @@ function(bambustudio_add_cmake_project projectname)
     if (MSVC)
         set(_gen CMAKE_GENERATOR "${DEP_MSVC_GEN}" CMAKE_GENERATOR_PLATFORM "${DEP_PLATFORM}")
         set(_build_j "/m")
+        if (DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL})
+            # print_bot: honour a parallelism cap on machines that cannot take all-core load.
+            # CL_MPCount=1 also limits projects that add /MP themselves (OCCT, OpenCV).
+            set(_build_j "/m:${NPROC}" "/p:CL_MPCount=1")
+        endif ()
     endif ()
 
     message(STATUS "bambustudio_add_cmake_project ${projectname},  _gen is ${_gen} ")
@@ -151,6 +172,7 @@ function(bambustudio_add_cmake_project projectname)
             ${_cmake_osx_arch}
             "${_configs_line}"
             ${DEP_CMAKE_OPTS}
+            ${DEP_PATH_MAP_CMAKE_ARGS}
             ${P_ARGS_CMAKE_ARGS}
        ${P_ARGS_UNPARSED_ARGUMENTS}
        BUILD_COMMAND ${CMAKE_COMMAND} --build . --config Release -- ${_build_j}

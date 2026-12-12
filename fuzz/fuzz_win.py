@@ -302,7 +302,7 @@ def app_env(rundir):
                 'ASAN_OPTIONS': f'abort_on_error=1:halt_on_error=1:symbolize=1:log_path=\"{rundir}\\asan\":'
                                 f'detect_stack_use_after_return=0:allocator_may_return_null=1:print_summary=1:'
                                 f'handle_abort=1:windows_hook_rtl_allocators=0'})
-    env.pop('PRINTBOT_MCP_ALLOW_PRINTER_CONTROL', None)
+    env['PRINTBOT_MCP_TEST_NO_SEND'] = '1'
     return env
 
 def x_action(run, pid, modal):

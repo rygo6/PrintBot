@@ -63,6 +63,7 @@ bambustudio_add_cmake_project(OpenCV
        -DBUILD_opencv_python_tests=OFF
        -DBUILD_EXAMPLES=OFF
        -DBUILD_JASPER=OFF
+       -DOPENCV_PYTHON_SKIP_DETECTION=ON  # print_bot: keep the build machine python path out of cv::getBuildInformation()
        -DBUILD_JAVA=OFF
        -DBUILD_JPEG=ON
        -DBUILD_APPS_LIST=version

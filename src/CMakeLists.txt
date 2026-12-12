@@ -301,8 +301,11 @@ else ()
     if (CMAKE_MACOSX_BUNDLE)
         set(BIN_RESOURCES_DIR "${CMAKE_CURRENT_BINARY_DIR}/${BIN_CONF_DIR}/BambuStudio.app/Contents/Resources")
         set(MACOSX_BUNDLE_ICON_FILE Icon.icns)
-        set(MACOSX_BUNDLE_BUNDLE_NAME "Bambu Studio")
-        set(MACOSX_BUNDLE_SHORT_VERSION_STRING ${SLIC3R_VERSION})
+        set(MACOSX_BUNDLE_BUNDLE_NAME "PrintBot")
+        # print_bot: the bundle carries PrintBot's own version; SLIC3R_VERSION stays the upstream base.
+        set(MACOSX_BUNDLE_SHORT_VERSION_STRING ${PRINTBOT_VERSION})
+        set(MACOSX_BUNDLE_BUNDLE_VERSION ${PRINTBOT_VERSION})
+        set(MACOSX_BUNDLE_LONG_VERSION_STRING "PrintBot ${PRINTBOT_VERSION} (Bambu Studio ${SLIC3R_VERSION})")
         set(MACOSX_BUNDLE_COPYRIGHT "Copyright(C) 2021-2025 Lunkuo All Rights Reserved")
     endif()
     add_custom_command(TARGET BambuStudio POST_BUILD

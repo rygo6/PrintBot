@@ -471,7 +471,7 @@ private:
             title = wxGetApp().is_editor() ? SLIC3R_APP_FULL_NAME : GCODEVIEWER_APP_NAME;
 
             // dynamically get the version to display
-            version = _L("V") + " " + GUI_App::format_display_version();
+            version = _L("V") + " " + std::string(PRINTBOT_VERSION);
 
             // credits infornation
             credits = "";
@@ -639,12 +639,7 @@ private:
             title = wxGetApp().is_editor() ? SLIC3R_APP_FULL_NAME : GCODEVIEWER_APP_NAME;
 
             // dynamically get the version to display
-            auto version_text = GUI_App::format_display_version();
-#if BBL_INTERNAL_TESTING
-            version = _L("Internal Version") + " " + std::string(version_text);
-#else
-            version = _L("Version") + " " + std::string(version_text);
-#endif
+            version = _L("Version") + " " + std::string(PRINTBOT_VERSION);
 
             // credits infornation
             credits =   title;

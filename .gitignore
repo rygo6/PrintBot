@@ -47,3 +47,4 @@ resources/web/device_page/index.html
 /temp/
 __pycache__/
 *.pyc
+tools/release/privacy_patterns.local

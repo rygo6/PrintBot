@@ -124,7 +124,7 @@ mqtt_keep_connection = 1
 # Replace the printer's self-reported LAN IP in MQTT push_status with the
 # IP you used to connect.  Enable this when you access the printer through
 # NAT / port forwarding: without it, the slicer sees the printer's
-# internal address (e.g. 192.168.1.100) and fails to open the camera
+# internal address (e.g. 192.0.2.10) and fails to open the camera
 # or file browser from outside the LAN.
 #
 # Example NAT setup:

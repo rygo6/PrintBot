@@ -25,8 +25,8 @@ std::string print_approval_instructions()
            "or a recorded UUID), containing only ASCII letters, digits, hyphens or underscores. Reuse it across retries, "
            "reconnections and restarts; never derive it from job facts or mint another for the same request. The server persists "
            "consumption before sending and rejects reuse with approval.used. A failed or uncertain send must never trigger "
-           "another print automatically. New prints need a new explicit human instruction. Printer control must be enabled "
-           "with human authorization. Changes outside the requested scope or ambiguous jobs still require clarification. "
+           "another print automatically. New prints need a new explicit human instruction. Use the running app. "
+           "Changes outside the requested scope or ambiguous jobs still require clarification. "
            "Fingerprints and final transport checks reject changed job, printer, mapping or settings. Print/Send controls remain "
            "unavailable to generic dialog tools; use print_plate. Poll get_print_operation and report started only when the "
            "printer reports the matching job. The server trusts the agent to attest the human request; an ID is replay protection, "
@@ -173,7 +173,7 @@ void McpServer::handle(const json &msg)
             if (requested == v) m_protocol_version = v;
         reply(id, json{{"protocolVersion", m_protocol_version},
                        {"capabilities", {{"tools", {{"listChanged", false}}}}},
-                       {"serverInfo", {{"name", "print_bot"}, {"title", "print_bot (LAN-only Bambu slicer)"}, {"version", PRINTBOT_CORE_VERSION}}},
+                       {"serverInfo", {{"name", "print_bot"}, {"title", "print_bot (LAN-only Bambu slicer)"}, {"version", core::Core::app_version()}}},
                        {"instructions", m_instructions}});
     } else if (method == "ping") {
         reply(id, json::object());

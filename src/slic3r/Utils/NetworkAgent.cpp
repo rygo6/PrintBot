@@ -119,20 +119,37 @@ NetworkAgent::~NetworkAgent()
 }
 
 
-#if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(_WIN32)
 #include <unistd.h>
 #include <limits.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 // print_bot: the open-source network plugin (open-bamboo-networking) is built
 // with the app and installed to <exe dir>/plugins. Prefer it over anything in
 // the user's data dir so a stock closed plugin is never picked up.
 static boost::filesystem::path printbot_bundled_plugin_dir()
 {
+#ifdef __APPLE__
+    // <app>.app/Contents/MacOS/plugins
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string buf(size, '\0');
+    if (size == 0 || _NSGetExecutablePath(buf.data(), &size) != 0) return {};
+    boost::system::error_code ec;
+    boost::filesystem::path exe = boost::filesystem::canonical(boost::filesystem::path(buf.c_str()), ec);
+    if (ec) exe = boost::filesystem::path(buf.c_str());
+    boost::filesystem::path dir = exe.parent_path() / "plugins";
+    const char *ext = ".dylib";
+#else
     char buf[PATH_MAX];
     ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
     if (n <= 0) return {};
     buf[n] = 0;
     boost::filesystem::path dir = boost::filesystem::path(buf).parent_path() / "plugins";
-    if (boost::filesystem::exists(dir / ("lib" + std::string(BAMBU_NETWORK_LIBRARY) + ".so")))
+    const char *ext = ".so";
+#endif
+    if (boost::filesystem::exists(dir / ("lib" + std::string(BAMBU_NETWORK_LIBRARY) + ext)))
         return dir;
     return {};
 }
@@ -170,7 +187,7 @@ int NetworkAgent::initialize_network_module(bool using_backup, bool validate_cer
     std::string data_dir_str = data_dir();
     boost::filesystem::path data_dir_path(data_dir_str);
     auto plugin_folder = data_dir_path / "plugins";
-#if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(_WIN32)
     if (auto bundled = printbot_bundled_plugin_dir(); !bundled.empty()) {
         plugin_folder = bundled;
         BOOST_LOG_TRIVIAL(info) << "print_bot: using bundled open network plugin from " << plugin_folder.string();
@@ -450,7 +467,7 @@ void* NetworkAgent::get_bambu_source_entry()
     std::string data_dir_str = data_dir();
     boost::filesystem::path data_dir_path(data_dir_str);
     auto plugin_folder = data_dir_path / "plugins";
-#if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(_WIN32)
     if (auto bundled = printbot_bundled_plugin_dir(); !bundled.empty()) {
         plugin_folder = bundled;
         BOOST_LOG_TRIVIAL(info) << "print_bot: using bundled open network plugin from " << plugin_folder.string();

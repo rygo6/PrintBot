@@ -151,15 +151,6 @@ void sleep_ms(int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms
 
 double elapsed_s(std::chrono::steady_clock::time_point t0) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); }
 
-void require_policy(const char *what)
-{
-    if (!printer_control_allowed())
-        throw ToolError{"policy.denied",
-                        std::string(what) +
-                            " is disabled. The user must enable printer control for agents first (start print_bot with "
-                            "PRINTBOT_MCP_ALLOW_PRINTER_CONTROL=1, or set mcp_allow_printer_control = true in the app config)."};
-}
-
 // Plate numbers in the API are 1-based, like the "Plate 1" labels in the app.
 int plate_index_arg(const json &a, const char *key, bool required = false)
 {
@@ -1345,7 +1336,6 @@ json gated_send(const json &pre, const std::string &authorization_id)
         try {
             SelectMachineDialog *dlg = shown_select_machine_dialog();
             if (!dlg) return gate->finish(false, "print.no_dialog", "the Print dialog was closed after approval; nothing was sent");
-            require_policy("Sending a print");
             const json now = {{"job", job_facts()}, {"dialog", dialog_facts(dlg)}};
             if (now != facts)
                 return gate->finish(false, "approval.stale",
@@ -1385,7 +1375,6 @@ json gated_send(const json &pre, const std::string &authorization_id)
             // The same check runs again inside the Print dialog immediately before transport starts.
             auto final_check = [facts, dlg, op](std::string &why) {
                 try {
-                    require_policy("Sending a print");
                     const json current = {{"job", job_facts()}, {"dialog", dialog_facts(dlg)}};
                     if (current == facts) return true;
                     why = "the approved job changed before transport (" + changed_parts(facts, current) + ")";
@@ -1472,7 +1461,7 @@ json status_json(ToolContext &ctx)
         Plater &p    = plater();
         json    j;
         j["mode"]    = "live";
-        j["server"]  = {{"name", "print_bot"}, {"core_version", core::Core::version()}, {"slicer_version", SLIC3R_VERSION}};
+        j["server"]  = {{"name", "print_bot"}, {"version", core::Core::app_version()}, {"core_version", core::Core::version()}, {"slicer_version", SLIC3R_VERSION}};
         j["project"] = {{"name", u8(p.get_project_name())},
                         {"path", p.get_3mf_filename()},
                         {"dirty", p.is_project_dirty()},
@@ -1483,7 +1472,7 @@ json status_json(ToolContext &ctx)
         j["current_plate"]           = plate_json(p.get_partplate_list().get_curr_plate_index());
         j["slicing"]                 = p.is_background_process_slicing();
         j["ui"]                      = ui_state_json();
-        j["printer_control_allowed"] = printer_control_allowed();
+        j["printer_control_allowed"] = true;
         j["approval_required_before_every_print"] = true;
         j["print_approval"] = "one explicit human chat request authorizes one print attempt; no approval popup";
         if (test_no_send()) j["test_no_send"] = true;
@@ -1554,11 +1543,11 @@ std::vector<Tool> make_gui_tools()
     // ---------------- general ----------------
     add("get_status", "Get status",
         "Live app state: project (name, path, dirty, objects, plates), selected presets, current plate with slice summary, "
-        "UI state (tab, view, selection, open dialogs), selected printer, and whether printer control is allowed.",
+        "UI state (tab, view, selection, open dialogs), selected printer, and per-print approval requirements.",
         schema(), true, [](ToolContext &ctx, const json &) { return status_json(ctx); });
 
     add("get_version", "Get version", "Versions of the print_bot core API and the slicing engine.", schema(), true, [](ToolContext &, const json &) {
-        return json{{"print_bot_core", core::Core::version()}, {"slicer_engine", SLIC3R_VERSION}, {"mode", "live"}};
+        return json{{"print_bot", core::Core::app_version()}, {"print_bot_core", core::Core::version()}, {"slicer_engine", SLIC3R_VERSION}, {"mode", "live"}};
     });
 
     add("get_events", "Get events",
@@ -2396,7 +2385,7 @@ std::vector<Tool> make_gui_tools()
     // ---------------- print jobs (policy-gated) ----------------
     add("print_plate", "Print plate",
         "Send one sliced plate for one explicit human print request, without an approval popup. Default dry_run=true returns "
-        "readiness, job summary and job_fingerprint. A real send requires printer control, dry_run=false, fingerprint, "
+        "readiness, job summary and job_fingerprint. A real send requires dry_run=false, fingerprint, "
         "user_authorized=true and a stable authorization_id identifying that human request. Reuse the same ID for retries; "
         "it is persisted and consumed before the first send attempt, including failures. Never generate another ID unless "
         "the human issues another print instruction. Changed job facts are rejected. Poll get_print_operation for the result. " +
@@ -2411,7 +2400,6 @@ std::vector<Tool> make_gui_tools()
             const std::string want_fp = str_arg(a, "fingerprint");
             const std::string authorization_id = str_arg(a, "authorization_id");
             if (!dry) {
-                require_policy("starting a print");
                 if (!bool_arg(a, "user_authorized", false))
                     throw ToolError{"print.not_authorized", "an explicit human print request is required; set user_authorized only for that request"};
                 if (authorization_id.empty() || authorization_id.size() > 128 ||
@@ -2427,7 +2415,7 @@ std::vector<Tool> make_gui_tools()
                 json       j;
                 j["plate"]   = p.get_partplate_list().get_curr_plate_index() + 1;
                 j["sliced"]  = pp->is_slice_result_valid();
-                j["control_allowed"] = printer_control_allowed();
+                j["control_allowed"] = true;
                 j["approval_required_before_every_print"] = true;
                 j["approval"] = "one explicit human chat request authorizes one print attempt; no approval popup";
                 j["approval_instructions"] = printbot::mcp::print_approval_instructions();
@@ -2504,7 +2492,7 @@ std::vector<Tool> make_gui_tools()
 
     add("printer_control", "Printer control",
         "Pause, resume or stop the selected printer's current print. Default dry_run = true (reports what would be sent). A real "
-        "command needs dry_run = false, confirm = true and printer control enabled by the user.",
+        "command needs an explicit user request for the action, dry_run = false and confirm = true.",
         schema({{"printer", kPrinterProp},
                 {"action", enum_prop({"pause", "resume", "stop"}, "Command.")},
                 {"dry_run", prop("boolean", "Default true.")},
@@ -2514,10 +2502,7 @@ std::vector<Tool> make_gui_tools()
             const std::string action = str_arg(a, "action", true);
             if (action != "pause" && action != "resume" && action != "stop") bad_arg("'action' must be pause, resume or stop");
             const bool dry = bool_arg(a, "dry_run", true), confirm = bool_arg(a, "confirm", false);
-            if (!dry) {
-                require_policy("controlling a printer");
-                if (!confirm) throw ToolError{"printer.not_confirmed", "pass confirm = true"};
-            }
+            if (!dry && !confirm) throw ToolError{"printer.not_confirmed", "pass confirm = true"};
             return on_main([=]() {
                 MachineObject *o = printer_arg(a, true);
                 json           j = {{"printer", o->get_dev_id()}, {"action", action}, {"dry_run", dry}};

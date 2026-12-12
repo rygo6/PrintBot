@@ -3,10 +3,10 @@
 // message received.
 //
 // Environment variables (all optional; test is skipped if the IP is empty):
-//   OBN_PRINTER_IP     e.g. 10.13.1.30
-//   OBN_PRINTER_SERIAL e.g. 22E8BJ610801473
-//   OBN_ACCESS_CODE    e.g. 03f06755
-//   OBN_CERT_FOLDER    e.g. /home/cluster/.local/BambuStudio/resources/cert
+//   OBN_PRINTER_IP     e.g. 192.0.2.30
+//   OBN_PRINTER_SERIAL e.g. EXAMPLE_SERIAL
+//   OBN_ACCESS_CODE    e.g. EXAMPLE_ACCESS_CODE
+//   OBN_CERT_FOLDER    e.g. $HOME/.local/BambuStudio/resources/cert
 //                        (when set, enables chain verification against
 //                         <folder>/printer.cer and tests install_device_cert)
 //   OBN_TEST_CONFIG_DIR e.g. /tmp/obn-test

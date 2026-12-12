@@ -123,6 +123,16 @@ endif ()
 # Proposal for C++ unit tests and sandboxes
 option(PRINTBOT_LAN_ONLY       "print_bot: strip Bambu Cloud (login, binding, MakerWorld, cloud sync/print, telemetry, plugin download); LAN only" ON)
 option(PRINTBOT_BUNDLE_NETWORKING "print_bot: build the vendored open-bamboo-networking plugin from bambu_networking/" ON)
+option(PRINTBOT_REPRODUCIBLE_PATHS "print_bot: map the checkout path out of binaries (__FILE__, debug info, PDB path) for release builds" OFF)
+if (PRINTBOT_REPRODUCIBLE_PATHS)
+    if (MSVC)
+        file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/" _pb_trim_root)
+        add_compile_options("/d1trimfile:${_pb_trim_root}")
+        add_link_options("/PDBALTPATH:%_PDB%")
+    else ()
+        add_compile_options("-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.")
+    endif ()
+endif ()
 if (PRINTBOT_LAN_ONLY)
     add_compile_definitions(PRINTBOT_LAN_ONLY=1)
 else ()
@@ -954,14 +964,40 @@ configure_file(${LIBDIR}/platform/unix/fhs.hpp.in ${LIBDIR_BIN}/platform/unix/fh
 # ---------------------------------------------------------------------------
 # print_bot: open-source network plugin (open-bamboo-networking, AGPL-3.0).
 # Built from bambu_networking/ with its own CMake project and dropped into
-# <build>/src/plugins/ next to the executable, where NetworkAgent loads it
-# first. Same library names/C ABI as Bambu's closed plugin.
+# <build>/src/plugins/ (Linux) or BambuStudio.app/Contents/MacOS/plugins/ (macOS)
+# next to the executable, where NetworkAgent loads it first. Same library
+# names/C ABI as Bambu's closed plugin.
 # ---------------------------------------------------------------------------
-if (PRINTBOT_BUNDLE_NETWORKING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if (PRINTBOT_BUNDLE_NETWORKING AND (CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE))
     include(ExternalProject)
     string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" _pb_abi "${SLIC3R_VERSION}")
     set(PRINTBOT_OBN_VERSION "${_pb_abi}.99")
-    set(PRINTBOT_PLUGIN_DIR "${CMAKE_BINARY_DIR}/src/plugins")
+    # Keep the build machine's checkout path out of the plugin's __FILE__ strings.
+    set(_pb_obn_args
+        "-DCMAKE_C_FLAGS=-ffile-prefix-map=${CMAKE_SOURCE_DIR}=."
+        "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.")
+    if (APPLE)
+        set(_pb_ext ".dylib")
+        set(PRINTBOT_PLUGIN_DIR "${CMAKE_BINARY_DIR}/src/BambuStudio.app/Contents/MacOS/plugins")
+        list(APPEND _pb_obn_args
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}
+            -DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES})
+        if (NOT OPENSSL_ROOT_DIR)
+            find_program(_pb_brew brew)
+            if (_pb_brew)
+                execute_process(COMMAND ${_pb_brew} --prefix openssl@3
+                    OUTPUT_VARIABLE _pb_ossl OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+                if (_pb_ossl)
+                    list(APPEND _pb_obn_args -DOPENSSL_ROOT_DIR=${_pb_ossl})
+                endif ()
+            endif ()
+        else ()
+            list(APPEND _pb_obn_args -DOPENSSL_ROOT_DIR=${OPENSSL_ROOT_DIR})
+        endif ()
+    else ()
+        set(_pb_ext ".so")
+        set(PRINTBOT_PLUGIN_DIR "${CMAKE_BINARY_DIR}/src/plugins")
+    endif ()
     ExternalProject_Add(printbot_networking
         SOURCE_DIR   "${CMAKE_SOURCE_DIR}/bambu_networking"
         BINARY_DIR   "${CMAKE_BINARY_DIR}/bambu_networking"
@@ -971,12 +1007,13 @@ if (PRINTBOT_BUNDLE_NETWORKING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
                      -DOBN_RELEASE=ON
                      -DOBN_LAN_ONLY=${PRINTBOT_LAN_ONLY}
                      -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_DIR}/bambu_networking/install
+                     ${_pb_obn_args}
         BUILD_ALWAYS ON
         INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory "${PRINTBOT_PLUGIN_DIR}"
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                        "${CMAKE_BINARY_DIR}/bambu_networking/libbambu_networking.so"
-                        "${CMAKE_BINARY_DIR}/bambu_networking/libBambuSource.so"
-                        "${CMAKE_BINARY_DIR}/bambu_networking/liblive555.so"
+                        "${CMAKE_BINARY_DIR}/bambu_networking/libbambu_networking${_pb_ext}"
+                        "${CMAKE_BINARY_DIR}/bambu_networking/libBambuSource${_pb_ext}"
+                        "${CMAKE_BINARY_DIR}/bambu_networking/liblive555${_pb_ext}"
                         "${PRINTBOT_PLUGIN_DIR}/"
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
                         "${CMAKE_SOURCE_DIR}/bambu_networking/LICENSE"

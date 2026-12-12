@@ -46,7 +46,7 @@ try:
     p.stdin.flush()
     status = success('get_status')
     assert status.get('test_no_send') is True, 'Requires PRINTBOT_MCP_TEST_NO_SEND=1; refusing send tests'
-    assert status['printer_control_allowed'] is True
+    assert status['approval_required_before_every_print'] is True
     assert status['current_plate']['slice']['sliced'] is True, 'Prepare a sliced test plate first'
     schema = next(t for t in rpc('tools/list', {})['tools'] if t['name'] == 'print_plate')['inputSchema']['properties']
     assert 'user_authorized' in schema and 'authorization_id' in schema
@@ -55,6 +55,7 @@ try:
     request_id = 'test-' + str(uuid.uuid4())
     args = {'dry_run': False, 'fingerprint': pre['job_fingerprint'],
             'user_authorized': True, 'authorization_id': request_id}
+    error({'dry_run': False}, 'print.not_authorized')
     error({**args, 'user_authorized': False}, 'print.not_authorized')
     error({**args, 'authorization_id': '../invalid'}, 'invalid_argument')
     error({**args, 'fingerprint': 'stale'}, 'approval.stale')

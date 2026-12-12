@@ -15,5 +15,10 @@ endif()
 
 set(SLIC3R_VERSION "02.08.04.57")
 
+# PrintBot's own release version (semver). SLIC3R_VERSION above stays the upstream Bambu Studio base version:
+# it is written into projects and presets and sent to printers, so it must keep tracking upstream.
+set(PRINTBOT_VERSION "1.0.0")
+string(REPLACE "." "," PRINTBOT_COMMA_SEPARATED_VERSION "${PRINTBOT_VERSION},0")
+
 string(REPLACE "." "," SLIC3R_COMMA_SEPARATED_VERSION ${SLIC3R_VERSION})
 set(SLIC3R_COMMA_SEPARATED_VERSION "${SLIC3R_COMMA_SEPARATED_VERSION}")

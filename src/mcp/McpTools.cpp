@@ -79,7 +79,7 @@ json status(ToolContext &ctx)
 {
     Core &core = ctx.core;
     json  j;
-    j["server"] = {{"name", "print_bot"}, {"core_version", Core::version()}, {"slicer_version", Core::slicer_version()}};
+    j["server"] = {{"name", "print_bot"}, {"version", Core::app_version()}, {"core_version", Core::version()}, {"slicer_version", Core::slicer_version()}};
     if (auto p = core.presets().snapshot()) j["presets"] = to_json(*p);
     if (auto p = core.project().snapshot()) j["project"] = to_json(*p);
     j["slice"]            = slice_brief(*core.slicer().snapshot());
@@ -100,9 +100,9 @@ std::vector<Tool> make_tools()
                  "Current core state: versions, selected presets (printer/process/filaments/bed), loaded objects, slice state and summary.",
                  schema(), true, [](ToolContext &ctx, const json &) { return status(ctx); }});
 
-    t.push_back({"get_version", "Get version", "Versions of the print_bot core API and the slicing engine.", schema(), true,
+    t.push_back({"get_version", "Get version", "PrintBot release version, core API version and the slicing engine (upstream Bambu Studio) version.", schema(), true,
                  [](ToolContext &, const json &) {
-                     return json{{"print_bot_core", Core::version()}, {"slicer_engine", Core::slicer_version()}};
+                     return json{{"print_bot", Core::app_version()}, {"print_bot_core", Core::version()}, {"slicer_engine", Core::slicer_version()}};
                  }});
 
     const json filter_props = {{"filter", {{"type", "string"}, {"description", "Case-insensitive substring to match in the preset name."}}},

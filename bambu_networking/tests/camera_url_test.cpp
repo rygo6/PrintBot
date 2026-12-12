@@ -129,8 +129,8 @@ static int test_parse_local_camera_url()
     {
         obn::camera::LocalCameraUrl u;
         CHECK(obn::camera::parse_local_camera_url(
-            "bambu:///local/10.13.1.30?port=6000&user=bblp&passwd=abc&lv=rtsps", u));
-        CHECK(u.ip == "10.13.1.30");
+            "bambu:///local/192.0.2.30?port=6000&user=bblp&passwd=abc&lv=rtsps", u));
+        CHECK(u.ip == "192.0.2.30");
         CHECK(u.ctrl_port == 6000);
         CHECK(u.video_port == 322);
         CHECK(u.lv == "rtsps");

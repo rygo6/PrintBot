@@ -1592,6 +1592,10 @@ int CLI::run(int argc, char **argv)
         return CLI_INVALID_PARAMS;
     }
     BOOST_LOG_TRIVIAL(info) << "finished setup params, argc="<< argc << std::endl;
+    if (std::find(m_actions.begin(), m_actions.end(), "version") != m_actions.end()) {
+        boost::nowide::cout << "PrintBot " << PRINTBOT_VERSION << " (Bambu Studio " << SLIC3R_VERSION << ")" << std::endl;
+        return 0;
+    }
     std::string temp_path = wxFileName::GetTempDir().utf8_str().data();
     set_temporary_dir(temp_path);
 
@@ -8503,7 +8507,7 @@ bool CLI::setup(int argc, char **argv)
 void CLI::print_help(bool include_print_options, PrinterTechnology printer_technology) const
 {
     boost::nowide::cout
-        << SLIC3R_APP_KEY <<"-"<< SLIC3R_VERSION << ":"
+        << "PrintBot " << PRINTBOT_VERSION << " (Bambu Studio " << SLIC3R_VERSION << "):"
         << std::endl
         << "Usage: bambu-studio [ OPTIONS ] [ file.3mf/file.stl ... ]" << std::endl
         << std::endl

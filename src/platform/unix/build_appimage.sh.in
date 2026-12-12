@@ -35,7 +35,7 @@ MimeType=model/stl;model/3mf;application/vnd.ms-3mfdocument;application/prs.wave
 Keywords=3D;Printing;Slicer;slice;3D;printer;convert;gcode;stl;obj;amf;SLA
 StartupNotify=false
 StartupWMClass=@SLIC3R_APP_CMD@
-X-AppImage-Version=@SLIC3R_VERSION@
+X-AppImage-Version=@PRINTBOT_VERSION@
 EOF
 
 

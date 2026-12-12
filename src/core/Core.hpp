@@ -73,6 +73,7 @@ public:
     const std::vector<std::string> &startup_warnings() const { return m_startup_warnings; }
 
     static std::string version();     // print_bot core API version
+    static std::string app_version(); // PrintBot release version (e.g. 1.0.0)
     static std::string slicer_version(); // underlying slicer engine version
 
 private:

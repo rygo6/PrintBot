@@ -10032,6 +10032,12 @@ CLIActionsConfigDef::CLIActionsConfigDef()
     def->cli = "help|h";
     def->set_default_value(new ConfigOptionBool(false));
 
+    def = this->add("version", coBool);
+    def->label = "Version";
+    def->tooltip = "Print the PrintBot version and the Bambu Studio version it is based on, then exit.";
+    def->cli = "version";
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("uptodate", coBool);
     def->label = "UpToDate";
     def->tooltip = "Update the configs values of 3mf to latest.";

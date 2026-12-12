@@ -8,7 +8,7 @@ Every call returns `structuredContent`; on failure `isError: true` and `{"error"
 
 ### `get_status`  (RO, H)
 
-Live app state: project (name, path, dirty, objects, plates), selected presets, current plate with slice summary, UI state (tab, view, selection, open dialogs), selected printer, and whether printer control is allowed.
+Live app state: project (name, path, dirty, objects, plates), selected presets, current plate with slice summary, UI state (tab, view, selection, open dialogs), selected printer, and per-print approval requirements.
 
 No parameters.
 
@@ -394,11 +394,11 @@ Save one frame from a printer's camera as a PNG (needs ffmpeg on the computer; L
 | `printer` | string |  | Printer serial, name or IP from list_printers. Default: the selected printer. |
 | `timeout_s` | number |  | Give up after this many seconds (default 20, 3..60). |
 
-## Print jobs (gated by printer control and human approval)
+## Print jobs and per-print approval
 
 ### `print_plate`
 
-Send one sliced plate for one explicit human print request, without an approval popup. Default dry_run=true returns readiness, job summary and job_fingerprint. A real send requires printer control, dry_run=false, fingerprint, user_authorized=true and a stable authorization_id identifying that human request. Reuse the same ID for retries; it is persisted and consumed before the first send attempt, including failures. Never generate another ID unless the human issues another print instruction. Changed job facts are rejected. Poll get_print_operation for the result. An explicit human instruction such as 'Print this' or 'Go ahead and now print' authorizes exactly one print of the identified job. Do not ask again in chat or require an approval popup. Multiple confirmations of the same pending job do not authorize multiple prints. Before sending, complete Sync Info and filament synchronization, verify printer readiness and native feeder labels such as HT-A, prepare and slice the requested plate, then run print_plate dry_run=true and inspect the actual Print dialog mapping. Report the job, printer, material, mapping, time and usage as information, not another approval question. Call print_plate with dry_run=false, fingerprint, user_authorized=true and authorization_id. Use a stable unique ID for the human request (conversation/message ID or a recorded UUID), containing only ASCII letters, digits, hyphens or underscores. Reuse it across retries, reconnections and restarts; never derive it from job facts or mint another for the same request. The server persists consumption before sending and rejects reuse with approval.used. A failed or uncertain send must never trigger another print automatically. New prints need a new explicit human instruction. Printer control must be enabled with human authorization. Changes outside the requested scope or ambiguous jobs still require clarification. Fingerprints and final transport checks reject changed job, printer, mapping or settings. Print/Send controls remain unavailable to generic dialog tools; use print_plate. Poll get_print_operation and report started only when the printer reports the matching job. The server trusts the agent to attest the human request; an ID is replay protection, not independent authentication of chat intent. The headless server has no print tools and never sends.
+Send one sliced plate for one explicit human print request, without an approval popup. Default dry_run=true returns readiness, job summary and job_fingerprint. A real send requires dry_run=false, fingerprint, user_authorized=true and a stable authorization_id identifying that human request. Reuse the same ID for retries; it is persisted and consumed before the first send attempt, including failures. Never generate another ID unless the human issues another print instruction. Changed job facts are rejected. Poll get_print_operation for the result. An explicit human instruction such as 'Print this' or 'Go ahead and now print' authorizes exactly one print of the identified job. Do not ask again in chat or require an approval popup. Multiple confirmations of the same pending job do not authorize multiple prints. Before sending, complete Sync Info and filament synchronization, verify printer readiness and native feeder labels such as HT-A, prepare and slice the requested plate, then run print_plate dry_run=true and inspect the actual Print dialog mapping. Report the job, printer, material, mapping, time and usage as information, not another approval question. Call print_plate with dry_run=false, fingerprint, user_authorized=true and authorization_id. Use a stable unique ID for the human request (conversation/message ID or a recorded UUID), containing only ASCII letters, digits, hyphens or underscores. Reuse it across retries, reconnections and restarts; never derive it from job facts or mint another for the same request. The server persists consumption before sending and rejects reuse with approval.used. A failed or uncertain send must never trigger another print automatically. New prints need a new explicit human instruction. Use the running app. Changes outside the requested scope or ambiguous jobs still require clarification. Fingerprints and final transport checks reject changed job, printer, mapping or settings. Print/Send controls remain unavailable to generic dialog tools; use print_plate. Poll get_print_operation and report started only when the printer reports the matching job. The server trusts the agent to attest the human request; an ID is replay protection, not independent authentication of chat intent. The headless server has no print tools and never sends.
 
 | param | type | required | description |
 |---|---|---|---|
@@ -419,7 +419,7 @@ Outcome of a print_plate send, by operation_id (default: the latest). status is 
 
 ### `printer_control`
 
-Pause, resume or stop the selected printer's current print. Default dry_run = true (reports what would be sent). A real command needs dry_run = false, confirm = true and printer control enabled by the user.
+Pause, resume or stop the selected printer's current print. Default dry_run = true (reports what would be sent). A real command needs an explicit user request for the action, dry_run = false and confirm = true.
 
 | param | type | required | description |
 |---|---|---|---|

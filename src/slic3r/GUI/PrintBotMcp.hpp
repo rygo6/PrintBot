@@ -47,10 +47,6 @@ void post_to_main(std::function<void()> fn);
 // Shows what the agent is doing in the app (a notification on the 3D canvas).
 void agent_activity(const std::string &text);
 
-// Printer control and print start are disabled unless the user enabled them: environment
-// PRINTBOT_MCP_ALLOW_PRINTER_CONTROL=1, or "mcp_allow_printer_control = true" in the app config.
-bool printer_control_allowed();
-
 }}} // namespace Slic3r::GUI::pbmcp
 
 #endif

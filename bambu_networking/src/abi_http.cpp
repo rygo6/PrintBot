@@ -85,13 +85,13 @@ std::string dump_or_null(const obn::json::Value& v)
 //   GET /v1/iot-service/api/user/print?force=true
 // with Studio-native field names already in place:
 //   { "devices":[{
-//       "dev_id":"22E8BJ610801473",
-//       "dev_name":"My Printer",
+//       "dev_id":"EXAMPLE_SERIAL",
+//       "dev_name":"Example printer",
 //       "dev_online":true,
 //       "task_status":"SUCCESS",
 //       "dev_model_name":"N7-V2",
 //       "dev_product_name":"P2S",
-//       "dev_access_code":"03f06755",
+//       "dev_access_code":"EXAMPLE_ACCESS_CODE",
 //       ... }]}
 // Studio's DeviceManager::parse_user_print_info reads exactly these
 // field names; unlike the older /bind endpoint no translation is needed

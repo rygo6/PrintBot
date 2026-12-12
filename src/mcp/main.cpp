@@ -148,7 +148,8 @@ int main(int argc, char **argv)
         else if (a == "--tempdir") opts.temp_dir = next();
         else if (a == "--log-level") log_level = std::atoi(next().c_str());
         else if (a == "--version") {
-            std::fprintf(protocol_stream(), "print_bot-mcp %s (slicer %s)\n", PRINTBOT_CORE_VERSION, core::Core::slicer_version().c_str());
+            std::fprintf(protocol_stream(), "print_bot-mcp %s (core API %s, Bambu Studio base %s)\n", core::Core::app_version().c_str(), PRINTBOT_CORE_VERSION,
+                         core::Core::slicer_version().c_str());
             return 0;
         } else if (a == "-h" || a == "--help") {
             usage();
@@ -199,7 +200,7 @@ int main(int argc, char **argv)
     }
     std::unique_ptr<core::Core> core = std::move(created.value());
     for (const auto &w : core->startup_warnings()) std::fprintf(stderr, "print_bot-mcp: %s\n", w.c_str());
-    std::fprintf(stderr, "print_bot-mcp %s ready (datadir %s)\n", PRINTBOT_CORE_VERSION, opts.data_dir.c_str());
+    std::fprintf(stderr, "print_bot-mcp %s ready (datadir %s)\n", core::Core::app_version().c_str(), opts.data_dir.c_str());
 
     int rc;
     {

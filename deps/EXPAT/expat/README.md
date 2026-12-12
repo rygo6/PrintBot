@@ -130,11 +130,11 @@ one of most interest is the one that sets the installation directory.
 By default, the configure script will set things up to install
 libexpat into `/usr/local/lib`, `expat.h` into `/usr/local/include`, and
 `xmlwf` into `/usr/local/bin`.  If, for example, you'd prefer to install
-into `/home/me/mystuff/lib`, `/home/me/mystuff/include`, and
-`/home/me/mystuff/bin`, you can tell `configure` about that with:
+into `$HOME/mystuff/lib`, `$HOME/mystuff/include`, and
+`$HOME/mystuff/bin`, you can tell `configure` about that with:
 
 ```console
-./configure --prefix=/home/me/mystuff
+./configure --prefix=$HOME/mystuff
 ```
 
 Another interesting option is to enable 64-bit integer support for

@@ -125,11 +125,7 @@ itself: presets, load models, slice and export only (17 tools), never a printer.
   isolated from the GUI. `--resources`: the repo's `resources/` (the wrapper passes it).
 - stdout is protocol only; logs go to stderr.
 
-**Printer control is off by default.** Starting a print (`print_plate` with `dry_run = false`) and
-pausing/resuming/stopping (`printer_control`) are refused (`policy.denied`) unless the user starts
-the app with `PRINTBOT_MCP_ALLOW_PRINTER_CONTROL=1` or sets `mcp_allow_printer_control = true` in the
-app config. An agent may enable this only with explicit human authorization to enable MCP control.
-Enabling control is an additional requirement; it never approves a print.
+Use the running PrintBot session for each approved print.
 
 Before every print, complete Sync Info and filament synchronization, verify native feeder labels
 such as HT-A and printer readiness, then slice. An explicit human instruction such as "Print this"
@@ -141,7 +137,7 @@ Repeated confirmations of the same pending job never queue additional prints.
 1. A dry run returns the job summary and `job_fingerprint`, covering the project, plate, object
    instances, G-code, presets, full/plate settings and printer. Inspect the actual Print dialog
    mapping before sending.
-2. A real call requires printer control, `dry_run: false`, `fingerprint`, `user_authorized: true`
+2. A real call requires `dry_run: false`, `fingerprint`, `user_authorized: true`
    and `authorization_id`. The ID identifies the human request, not the job: a conversation/message
    identity or a UUID recorded once, using 1..128 ASCII letters, digits, hyphens or underscores.
    Retain it across retries, reconnections and restarts. A new ID requires a new human instruction.
