@@ -2207,8 +2207,34 @@ void GUI_App::UnRegisterMacPowerCallBack()
 }
 #endif
 
+#ifdef __WXGTK3__
+namespace {
+// XWayland's root cursor can be smaller than GTK's scaled theme cursor.
+// Set the default only on top-level windows so children can still select
+// their own hand, text, resize or canvas cursors.
+class GtkDefaultCursorFilter final : public wxEventFilter
+{
+public:
+    int FilterEvent(wxEvent &event) override
+    {
+        if (event.GetEventType() == wxEVT_SHOW && static_cast<wxShowEvent &>(event).IsShown()) {
+            auto *window = wxDynamicCast(event.GetEventObject(), wxTopLevelWindow);
+            if (window && !window->GetCursor().IsOk())
+                window->SetCursor(*wxSTANDARD_CURSOR);
+        }
+        return Event_Skip;
+    }
+};
+
+GtkDefaultCursorFilter gtk_default_cursor;
+} // namespace
+#endif
+
 bool GUI_App::OnInit()
 {
+#ifdef __WXGTK3__
+    wxEvtHandler::AddFilter(&gtk_default_cursor);
+#endif
 #ifdef __APPLE__
     RegisterMacPowerCallBack();
 #endif
@@ -2224,6 +2250,9 @@ bool GUI_App::OnInit()
 
 int GUI_App::OnExit()
 {
+#ifdef __WXGTK3__
+    wxEvtHandler::RemoveFilter(&gtk_default_cursor);
+#endif
     // print_bot: stop accepting MCP clients first; pending tool calls get "app.exiting".
     pbmcp::stop_host();
 #ifdef __APPLE__
