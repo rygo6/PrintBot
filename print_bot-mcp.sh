@@ -9,4 +9,19 @@ if [[ ! -x "$exe" ]]; then
     exit 1
 fi
 unset PYTHONHOME PYTHONPATH APPDIR APPIMAGE LD_LIBRARY_PATH
+# On Linux keep the automation session separate from the user's workspace.
+# Explicit endpoints and headless invocations retain the native CLI behavior.
+if [[ ${1:-} == --desktop ]]; then
+    shift
+elif [[ $OSTYPE == linux* && -z ${PRINTBOT_MCP_SOCKET:-} ]]; then
+    isolated=true
+    for option in "$@"; do
+        case "$option" in
+            --headless|--socket|--version|--help|-h) isolated=false ;;
+        esac
+    done
+    if [[ $isolated == true ]]; then
+        exec "$here/print_bot-agent.sh" "$@"
+    fi
+fi
 exec "$exe" --resources "$here/resources" "$@"

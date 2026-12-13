@@ -504,6 +504,8 @@ json printer_status(MachineObject *o)
     j["layer"]         = o->curr_layer;
     j["total_layers"]  = o->total_layers;
     j["print_error"]   = o->print_error;
+    j["speed_level"]   = static_cast<int>(o->GetPrintingSpeedLevel());
+    j["speed_percent"] = o->printing_speed_mag;
     j["can_pause"]     = o->can_pause();
     j["can_resume"]    = o->can_resume();
     j["can_stop"]      = o->can_abort();
@@ -2491,21 +2493,32 @@ std::vector<Tool> make_gui_tools()
         });
 
     add("printer_control", "Printer control",
-        "Pause, resume or stop the selected printer's current print. Default dry_run = true (reports what would be sent). A real "
+        "Pause, resume, stop or switch the current print to Silent mode. For silent, supply the exact task_name from get_printer_status. Default dry_run = true (reports what would be sent). A real "
         "command needs an explicit user request for the action, dry_run = false and confirm = true.",
         schema({{"printer", kPrinterProp},
-                {"action", enum_prop({"pause", "resume", "stop"}, "Command.")},
+                {"action", enum_prop({"pause", "resume", "stop", "silent"}, "Command.")},
+                {"task_name", prop("string", "Required for silent. Must match the running job.")},
                 {"dry_run", prop("boolean", "Default true.")},
                 {"confirm", prop("boolean", "Required with dry_run = false.")}},
                {"action"}),
         false, [](ToolContext &, const json &a) {
             const std::string action = str_arg(a, "action", true);
-            if (action != "pause" && action != "resume" && action != "stop") bad_arg("'action' must be pause, resume or stop");
+            if (action != "pause" && action != "resume" && action != "stop" && action != "silent")
+                bad_arg("'action' must be pause, resume, stop or silent");
+            const std::string task = str_arg(a, "task_name", action == "silent");
             const bool dry = bool_arg(a, "dry_run", true), confirm = bool_arg(a, "confirm", false);
             if (!dry && !confirm) throw ToolError{"printer.not_confirmed", "pass confirm = true"};
             return on_main([=]() {
                 MachineObject *o = printer_arg(a, true);
                 json           j = {{"printer", o->get_dev_id()}, {"action", action}, {"dry_run", dry}};
+                if (action == "silent") {
+                    const bool running = o->is_connected() && o->print_status == "RUNNING" && !task.empty() && task == o->subtask_name;
+                    j["possible"] = running;
+                    if (dry) return j;
+                    if (!running) throw ToolError{"printer.not_possible", "the requested job is not running"};
+                    j["sent"] = o->command_set_printing_speed(SPEED_LEVEL_SILENCE) == 0;
+                    return j;
+                }
                 const bool     ok = action == "pause" ? o->can_pause() : action == "resume" ? o->can_resume() : o->is_in_printing();
                 j["possible"]    = ok;
                 if (dry) return j;

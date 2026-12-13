@@ -364,6 +364,8 @@ No parameters.
 
 Live status of a printer (the selected one by default): print state and progress, temperatures, AMS trays, HMS errors, and the latest print_plate operation sent to it (last_print_operation, see get_print_operation). Read-only.
 
+Check `speed_level` and `speed_percent` for the live speed. Silent reports 1 and 50.
+
 | param | type | required | description |
 |---|---|---|---|
 | `printer` | string |  | Printer serial, name or IP from list_printers. Default: the selected printer. |
@@ -419,11 +421,12 @@ Outcome of a print_plate send, by operation_id (default: the latest). status is 
 
 ### `printer_control`
 
-Pause, resume or stop the selected printer's current print. Default dry_run = true (reports what would be sent). A real command needs an explicit user request for the action, dry_run = false and confirm = true.
+Pause, resume, stop or switch the current print to Silent mode. For silent, supply the exact task_name from get_printer_status. Default dry_run = true (reports what would be sent). A real command needs an explicit user request for the action, dry_run = false and confirm = true.
 
 | param | type | required | description |
 |---|---|---|---|
-| `action` | `pause` \| `resume` \| `stop` | yes | Command. |
+| `action` | `pause` \| `resume` \| `stop` \| `silent` | yes | Command. |
+| `task_name` | string | for silent | Exact name of the running job. |
 | `confirm` | boolean |  | Required with dry_run = false. |
 | `dry_run` | boolean |  | Default true. |
 | `printer` | string |  | Printer serial, name or IP from list_printers. Default: the selected printer. |

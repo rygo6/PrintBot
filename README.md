@@ -78,11 +78,15 @@ PrintBot includes an MCP server (`src/mcp/`, `src/core/`) so an AI agent can ope
   { "mcpServers": { "print_bot": { "command": "/path/to/print_bot/print_bot-mcp.sh" } } }
   ```
 
-- **Live GUI mode (default):** the running PrintBot app hosts an endpoint on a private Unix socket
+- **Linux agent sessions** use a private Xvfb display and a separate profile by default.
+  The [agent setup](PRINT_BOT.md#mcp-server-live-app--headless-fallback) lists the dependencies.
+  Run `./print_bot.sh` for normal desktop use. Connecting to that visible window requires
+  `./print_bot-mcp.sh --desktop --gui`.
+- **Live GUI mode:** the running PrintBot app hosts an endpoint on a private Unix socket
   (owner-only permissions, peer user checked), and `print_bot-mcp` acts as a bridge to it. Tools run on the
   app's main thread through the same code paths as your own clicks, so the window shows everything the agent
   does, with an "Agent: ..." notice on the canvas.
-- **Headless mode:** with no app running (or `--headless`), `print_bot-mcp` runs the GUI-free core itself.
+- **Headless mode:** with `--headless`, `print_bot-mcp` runs the GUI-free core itself.
   Headless mode can work with presets, load models, slice and export G-code, and it never talks to a printer.
 - **Tool groups:** status and events, presets (list, select, edit, save), project (new, open, save, load
   model, undo/redo), objects (transform, per-object settings and filament, clone, arrange, orient), plates,

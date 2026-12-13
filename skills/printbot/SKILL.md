@@ -7,12 +7,12 @@ description: Drive print_bot (the LAN-only Bambu Lab slicer, a Bambu Studio fork
 
 print_bot is a LAN-only Bambu Lab slicer. Its MCP server, `print_bot-mcp`, has two modes:
 
-- **Live** (the default when the print_bot app is running). The server is a thin stdio bridge to
-  the app's private Unix socket. Every tool runs inside the app, on the same code paths as the user's
-  clicks, so the user **sees everything you do** in the window: models appear, presets switch,
-  the preview opens after slicing, and an "Agent: ..." notification names the current action.
+- **Live**. On Linux, use `print_bot-mcp.sh` directly. The wrapper starts or reuses PrintBot
+  on a private virtual display. Keep GNOME workspaces, focus, keyboard and pointer untouched.
+  Never launch the desktop app as an automation fallback. If a required human-only warning
+  appears, report it to the user. Only attach to the visible GUI when expressly requested.
   It has 58 tools: presets, project, objects, plates, slicing, printers, print jobs and UI.
-- **Headless** (when no app is running, or with `--headless`). The wx-free core runs in its own
+- **Headless** (explicit `--headless` on Linux). The wx-free core runs in its own
   process with nothing on screen. It has 17 tools: presets, load, arrange, slice and export.
   It has no plates, printers, print jobs or UI.
 
@@ -34,11 +34,12 @@ Flags (append them to `args`):
 
 | flag | meaning |
 |---|---|
-| *(none)* | Live if the app is running, otherwise headless (it prints a note on stderr). |
-| `--gui` | Require the running app; exit 1 if there is none. Use this when the user wants to watch. |
+| *(none)* | Linux uses an isolated live session. Other platforms use live if available, otherwise headless. |
+| `--gui` | Require live mode. On Linux this uses the same background session. |
+| `--desktop --gui` | Attach to the visible app only on explicit request. |
 | `--headless` | Always run the in-process server, even when the app is open. |
 | `--socket PATH` | Connect to this app socket. Default: `$PRINTBOT_MCP_SOCKET`, else `$XDG_RUNTIME_DIR/print_bot/mcp.sock`, else `/tmp/print_bot-<uid>/mcp.sock`. |
-| `--wait S` | Wait up to S seconds for the app to come up (use it right after launching `print_bot.sh`). |
+| `--wait S` | Wait up to S seconds for a specified endpoint. The private launcher allows 30 seconds for startup. |
 | `--datadir DIR` | Headless only: the preset/config dir (default `$PRINTBOT_DATADIR`, else `${XDG_CONFIG_HOME:-~/.config}/PrintBot`). Pass a separate dir to stay isolated from the app. |
 | `--tempdir DIR`, `--log-level 0-5` | Headless scratch dir; log verbosity on stderr. |
 
@@ -232,7 +233,10 @@ The persistent request ID prevents replay across MCP clients and app restarts us
 configuration directory. Do not delete its `mcp-print-authorizations` directory to retry a print.
 
 `printer_control {action: "pause" | "resume" | "stop", dry_run, confirm}` still requires
-an explicit user request for that particular action.
+an explicit user request for that particular action. For a requested slow print, use
+`printer_control` with `action: "silent"`, the exact running `task_name`, `dry_run: false` and
+`confirm: true`. Verify `speed_level: 1` and `speed_percent: 50` through `get_printer_status`.
+During startup the firmware may delay a speed change until the first layer.
 
 ## Safety rules (non-negotiable)
 

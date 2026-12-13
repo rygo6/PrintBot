@@ -100,7 +100,19 @@ first.
 (stdio, newline-delimited JSON-RPC 2.0; protocol 2025-06-18, 2025-03-26, 2024-11-05). It is built
 with the `BambuStudio` target (or alone: `cmake --build build --target print_bot-mcp`).
 
-**Live mode (default).** The running print_bot app hosts an MCP endpoint on a private Unix
+**Linux automation.** The shell wrapper starts or reuses a user service named
+`printbot-agent.service` on its own Xvfb display and D-Bus session. It needs systemd user
+services, flock, xvfb-run, xauth, and dbus-run-session. It snapshots the desktop printer
+pairing, settings and presets at startup. The agent has its own project and profile.
+Save projects to an explicit path before stopping the service. Both instances share the
+print authorization ledger. To refresh the snapshot after changing pairings, stop the
+idle service with `systemctl --user stop printbot-agent.service` and reconnect.
+A required human confirmation in the isolated session is invisible on the desktop.
+Use `--desktop --gui` only for an explicitly requested visible session. An explicit
+`--socket` or `PRINTBOT_MCP_SOCKET` uses that endpoint. A failed background launch
+does not fall back to the desktop.
+
+**Native live mode.** The running print_bot app hosts an MCP endpoint on a private Unix
 socket: `$PRINTBOT_MCP_SOCKET`, else `$XDG_RUNTIME_DIR/print_bot/mcp.sock`, else
 `/tmp/print_bot-<uid>/mcp.sock` (directory 0700, socket 0600, peer uid checked). `print_bot-mcp`
 connects to it and just relays bytes, so the agent drives the window the user is looking at.
@@ -117,7 +129,7 @@ itself: presets, load models, slice and export only (17 tools), never a printer.
 
     ./print_bot-mcp.sh [--headless | --gui] [--socket PATH] [--wait S] [--datadir DIR] [--tempdir DIR] [--log-level N]
 
-- `--gui`: require the running app (exit 1 if there is none) instead of falling back.
+- `--gui` requires live mode and uses the isolated app on Linux by default.
 - `--socket PATH`: endpoint to connect to (default as above). `--wait S`: wait up to S seconds
   for the app to come up.
 - `--datadir` (headless): config dir with presets (default `$PRINTBOT_DATADIR`, else
@@ -192,7 +204,7 @@ Live tools (58):
   HMS), `connect_printer` (access code), `disconnect_printer`, `printer_camera_snapshot`
   (needs ffmpeg; `timeout_s`).
 - Print jobs (gated, see above): `print_plate` (dry run by default; `open_dialog` shows the
-  Print dialog without sending), `get_print_operation` (outcome of a send), `printer_control` (pause / resume / stop; dry run by default).
+  Print dialog without sending), `get_print_operation` (outcome of a send), `printer_control` (pause / resume / stop / silent, dry run by default).
 - UI: `ui_get_state`, `ui_switch_tab`, `ui_set_camera`, `ui_screenshot` (canvas, window or
   dialog to PNG; window/dialog capture is X11 only), `ui_list_dialogs`, `ui_dialog_inspect`,
   `ui_dialog_click`, `ui_dialog_set`, `ui_close_dialog`, `ui_open_dialog`.
