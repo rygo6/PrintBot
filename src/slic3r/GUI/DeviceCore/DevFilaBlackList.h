@@ -41,6 +41,7 @@ public:
         wxString    wiki_url;
         std::string group;
         int         priority = 0;
+        bool        confirm_before_send = true;
     };
 
     struct CheckResult

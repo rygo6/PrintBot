@@ -148,7 +148,12 @@ Repeated confirmations of the same pending job never queue additional prints.
 4. The frozen job and mapping are checked again immediately before transport. Changed facts return
    `approval.stale`; retries retain the original ID and must remain within the requested scope.
    Print/Send dialog buttons remain inaccessible to generic MCP controls. Genuine printer or job
-   warnings may still block sending; never blindly dismiss them or bypass checks.
+   warnings may still block sending. Never dismiss them blindly or bypass checks.
+   The general CF/GF feeder caution and default print-quality tips stay visible in the Print
+   dialog without requiring a second click. This applies to manual and MCP sends. Only warning
+   rules explicitly marked `"confirm_before_send": false` in `resources/printers/filaments_blacklist.json`
+   get this treatment. High-flow nozzle clogging warnings still require confirmation, including
+   when an advisory also applies. Prohibitions and print authorization are unchanged.
 5. `get_print_operation` reports transfer and matching printer state. `send_requested` does not mean
    the printer started. Never resend on an unknown outcome, and never delete ledger markers or
    generate replacement IDs to retry a consumed request.

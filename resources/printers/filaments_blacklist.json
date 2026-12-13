@@ -158,6 +158,7 @@
       "slot": "ams",
       "group": "cf_gf_ams",
       "priority": 0,
+      "confirm_before_send": false,
       "description": "CF/GF filaments are hard and brittle, It's easy to break or get stuck in AMS, please use with caution."
     },
     {
@@ -166,6 +167,7 @@
       "slot": "ams",
       "group": "cf_gf_ams",
       "priority": 0,
+      "confirm_before_send": false,
       "description": "CF/GF filaments are hard and brittle, It's easy to break or get stuck in AMS, please use with caution."
     },
     {
@@ -190,6 +192,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },
@@ -198,6 +201,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },
@@ -206,6 +210,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },
@@ -214,6 +219,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },
@@ -222,6 +228,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },
@@ -230,6 +237,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },
@@ -238,6 +246,7 @@
       "nozzle_flows": ["High Flow"],
       "model_id": ["C11", "C12", "BL-P001"],
       "action": "warning",
+      "confirm_before_send": false,
       "description": "Default settings may affect print quality. Adjust as needed for best results.",
       "wiki": "https://wiki.bambulab.com/en/accessories/e3d-hotend"
     },

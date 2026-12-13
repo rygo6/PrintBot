@@ -288,6 +288,10 @@ void check_filaments(const DevFilaBlacklist::CheckFilamentInfo& check_info, DevF
             result_item.wiki_url = filament_item.contains("wiki") ? filament_item["wiki"].get<std::string>() : "";
             result_item.group = group;
             result_item.priority = priority;
+            // Only explicit advisory warnings can opt out of the second, modal prompt.
+            const auto confirm = filament_item.find("confirm_before_send");
+            if (action == "warning" && confirm != filament_item.end() && confirm->is_boolean())
+                result_item.confirm_before_send = confirm->get<bool>();
 
             if (description == "When using %s on the right extruder, it can only be used as support material.") {
                 if (!name_suffix.empty()) {

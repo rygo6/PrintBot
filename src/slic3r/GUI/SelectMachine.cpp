@@ -2324,7 +2324,10 @@ void SelectMachineDialog::on_ok_btn(wxCommandEvent &event)
             // here are only warnings level, the errors have been blocked before
             const auto& result = DevFilaBlacklist::check_filaments_in_blacklist(check_info);
             if (const auto& warning_items = result.get_items_by_action("warning"); !warning_items.empty()) {
-                for (auto item : warning_items) {
+                for (const auto &item : warning_items) {
+                    // Advisory messages remain visible inline in the Print dialog.
+                    if (!item.confirm_before_send)
+                        continue;
                     confirm_text.push_back(ConfirmBeforeSendInfo(item.info_msg, item.wiki_url));
                     has_slice_warnings = true;
                 }
